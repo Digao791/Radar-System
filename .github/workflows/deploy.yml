@@ -3,10 +3,6 @@ name: Build and Deploy
 on:
   push:
     branches: [main]
-    paths:
-      - 'src/**'
-      - 'frontend/**'
-      - 'infra/**'
   workflow_dispatch:
 
 permissions:
@@ -14,48 +10,13 @@ permissions:
   packages: write
 
 jobs:
-  build:
-    runs-on: ubuntu-24.04-arm
-    strategy:
-      matrix:
-        include:
-          - name: radar-system-api
-            dockerfile: infra/deploy/Dockerfile.api
-          - name: radar-system-web
-            dockerfile: infra/Dockerfile.web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          platforms: linux/arm64
-          push: true
-          tags: |
-            ghcr.io/digao791/${{ matrix.name }}:${{ github.sha }}
-            ghcr.io/digao791/${{ matrix.name }}:latest
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
-
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: tailscale/github-action@v3
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-      - name: Deploy no Pi
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.PI_SSH_KEY }}" | tr -d '\r' > ~/.ssh/pi_deploy
-          chmod 600 ~/.ssh/pi_deploy
-          ssh -i ~/.ssh/pi_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \
-            ${{ secrets.PI_USER }}@${{ secrets.PI_HOST }} radar-system
+    uses: Digao791/Raspberry-Server/.github/workflows/deploy-pi.yml@main
+    with:
+      deploy-target: radar-system
+      images: |
+        [
+          { "name": "radar-system-api", "dockerfile": "infra/deploy/Dockerfile.api" },
+          { "name": "radar-system-web", "dockerfile": "infra/Dockerfile.web" }
+        ]
+    secrets: inherit
