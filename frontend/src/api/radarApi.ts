@@ -1,45 +1,58 @@
 import type {
+  RadarConfig,
+  RadarConfigRequest,
   RadarStatusResponse,
   RadarTargetsResponse,
   RadarDetectionsResponse,
-  RadarConfig,
-} from "../types/radar";
-
-const BASE_URL = "/api/radar";
+  RadarControlResponse,
+} from '@/types/radar'
 
 async function request<T>(
-  endpoint: string,
-  options?: RequestInit
+  path: string,
+  method = 'GET',
+  body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`${BASE_URL}${endpoint}`, options);
+  const res = await fetch(`/api/radar/${path}`, {
+    method,
+    cache: 'no-store',
+    ...(body !== undefined && {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    }),
+  })
 
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
+  if (!res.ok) {
+    const error = await res.json().catch(() => null)
+
+    throw new Error(
+      error?.error ?? `Radar API: ${res.status}`,
+    )
   }
 
-  return response.json() as Promise<T>;
+  return res.json() as Promise<T>
 }
 
 export const radarApi = {
+  getConfig: () =>
+    request<RadarConfig>('config'),
+
+  updateConfig: (config: RadarConfigRequest) =>
+    request<RadarConfig>('config', 'PUT', config),
+
   getStatus: () =>
-    request<RadarStatusResponse>("/status"),
+    request<RadarStatusResponse>('status'),
 
   getTargets: () =>
-    request<RadarTargetsResponse>("/targets"),
+    request<RadarTargetsResponse>('targets'),
 
   getDetections: () =>
-    request<RadarDetectionsResponse>("/detections"),
-
-  getConfig: () =>
-    request<RadarConfig>("/config"),
+    request<RadarDetectionsResponse>('detections'),
 
   pause: () =>
-    request<{ status: string }>("/pause", {
-      method: "POST",
-    }),
+    request<RadarControlResponse>('pause', 'POST'),
 
   resume: () =>
-    request<{ status: string }>("/resume", {
-      method: "POST",
-    }),
-};
+    request<RadarControlResponse>('resume', 'POST'),
+}
