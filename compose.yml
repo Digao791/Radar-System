@@ -12,7 +12,7 @@ services:
     build:
       context: .
       dockerfile: infra/Dockerfile.web
-    image: radar-sysyem-web:local
+    image: radar-system-web:local
     ports:
       - "5174:80"
     depends_on:
