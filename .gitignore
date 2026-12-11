@@ -2,11 +2,14 @@
 /bin/
 /alire/
 /config/
-
-# Alire
-**/alire/
-**/config/
+/tests/config
 
 # Build
 **/obj/
 **/bin/
+
+# Vscode
+.vscode/
+
+# Alire CI installation
+/alire_install/
