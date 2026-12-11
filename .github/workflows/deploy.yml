@@ -17,6 +17,6 @@ jobs:
       images: |
         [
           { "name": "radar-system-api", "dockerfile": "infra/deploy/Dockerfile.api" },
-          { "name": "radar-system-web", "dockerfile": "infra/Dockerfile.web" }
+          { "name": "radar-system-web", "dockerfile": "infra/deploy/Dockerfile.web" }
         ]
     secrets: inherit

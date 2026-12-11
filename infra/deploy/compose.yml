@@ -1,0 +1,19 @@
+services:
+  api:
+    image: ghcr.io/digao791/radar-system-api:latest
+    container_name: radar-system-api
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/digao791/radar-system-web:latest
+    container_name: radar-system-web
+    depends_on:
+      - api
+    networks:
+      - default
+      - proxy
+    restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
